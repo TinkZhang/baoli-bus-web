@@ -1,11 +1,11 @@
 import { useState } from "react"
-import { ArrowRight, CalendarDays, House, TrainFront, School, UserRound, BusFront } from "lucide-react"
+import { ArrowRight, CalendarDays, House, TrainFront } from "lucide-react"
 import TimeEntry, { type TimeInfo } from "./TimeEntry"
 
 interface Props {
   times: TimeInfo[]
   destination: string
-  line: string
+  approximateReturn: boolean
   now: string
 }
 
@@ -21,12 +21,12 @@ function countdown(remaining: number) {
   return ["还有", hours && `${hours} 小时`, mins && `${mins} 分钟`].filter(Boolean).join(" ")
 }
 
-export default function BusSchedule({ times, destination, line, now }: Props) {
+export default function BusSchedule({ times, destination, approximateReturn, now }: Props) {
   const [upcoming, setUpcoming] = useState(false)
+  if (!times.length) return <p role="status">该线路暂无班次</p>
   const next = now ? times.find(t => t.departureTime >= now) : undefined
   const remaining = next ? minutes(next.departureTime) - minutes(now) : 0
   const visible = upcoming ? times.filter(t => t.departureTime >= now) : times
-  const Stop = line ? TrainFront : School
 
   return (
     <>
@@ -39,7 +39,7 @@ export default function BusSchedule({ times, destination, line, now }: Props) {
         <div className="journey">
           <House aria-hidden="true" />保利艾庐
           <ArrowRight aria-label="开往" />
-          <Stop aria-hidden="true" />{destination}
+          <TrainFront aria-hidden="true" />{destination}
         </div>
       </section>
       <section aria-labelledby="daily">
@@ -49,17 +49,16 @@ export default function BusSchedule({ times, destination, line, now }: Props) {
             只看未发车<span />
           </button>
         </div>
+        {approximateReturn && <p className="return-note">{destination}返程时间仅供参考，随到随走。</p>}
         <div className="timetable">
           <div className="columns" aria-hidden="true">
             <span><House />小区发车</span>
-            <span><Stop />{line ? "地铁站" : "幼儿园"}返程</span>
-            <span><UserRound />司机</span>
-            <span><BusFront />车牌号</span>
-            <span>状态</span>
+            <span><TrainFront />地铁站返程</span>
+            <span>发车状态</span>
           </div>
           <ul>
             {visible.map(t => (
-              <TimeEntry key={t.departureTime + t.vehiclePlate} {...t}
+              <TimeEntry key={t.departureTime} approximateReturn={approximateReturn} {...t}
                 isNext={t.departureTime === next?.departureTime} past={t.departureTime < now} />
             ))}
           </ul>

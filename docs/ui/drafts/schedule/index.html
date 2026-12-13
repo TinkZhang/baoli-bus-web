@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>班车时刻表预览</title>
+<style>
+body{font:18px Arial,sans-serif;color:#142844;background:#e7f5ef;max-width:680px;margin:2rem auto;padding:0 12px;--accent:#086556}
+body.red{background:#fbf0f1;--accent:#6f2931}
+nav{display:flex;gap:10px}button,section,table{border-radius:14px;background:white;border:0}
+button{flex:1;padding:14px 2px;font:inherit;cursor:pointer}
+[aria-pressed=true],section{background:var(--accent);color:white}
+section{margin:18px 0;padding:18px}strong{display:block;font-size:48px}
+table{width:100%;text-align:center}th,td{padding:14px 0}td{border-top:1px solid #ddd;font:bold 24px Arial}
+td:last-child,p{color:var(--accent);font-size:17px}
+</style>
+<h2>保利艾庐班车</h2>
+<nav><button onclick="show(false)">16号线 周浦东</button><button onclick="show(true)">11号线 康新公路</button></nav>
+<main></main>
+<script>
+function show(red){
+ document.body.classList.toggle('red',red)
+ document.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',Boolean(i)===red))
+ const trips=red?['14:00 14:10','15:00 15:10','16:35 16:45']:['14:30 14:45','17:00 17:15','17:30 17:45']
+ document.querySelector('main').innerHTML=`<section>下一班车<strong>${trips[0].slice(0,5)}</strong>保利艾庐 → ${red?'康新公路':'周浦东'}</section>
+ <h3>今日时刻表</h3>${red?'<p>康新公路返程时间仅供参考，随到随走。</p>':''}
+ <table><tr><th>小区发车</th><th>地铁站返程</th><th>发车状态</th></tr>${trips.map((t,i)=>`<tr><td>${t.slice(0,5)}</td><td>${red?'约 ':''}${t.slice(6)}</td><td>${i?'未发车':'下一班'}</td></tr>`).join('')}</table>`
+}
+show(true)
+</script></html>

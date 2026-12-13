@@ -1,7 +1,7 @@
-import { School, TrainFront } from "lucide-react"
+import { TrainFront } from "lucide-react"
 
 interface Props<T extends string> {
-  routes: Record<T, { line: string; destination: string; splitAt?: number }>
+  routes: Record<T, { line: string; destination: string }>
   activeTab: T
   onTabChange: (tab: T) => void
 }
@@ -10,15 +10,11 @@ export default function BusLineTabs<T extends string>({ routes, activeTab, onTab
   return (
     <div className="routes" role="group" aria-label="选择班车线路">
       {(Object.keys(routes) as T[]).map(key => {
-        const { line, destination, splitAt } = routes[key]
-        const Icon = line ? TrainFront : School
+        const { line, destination } = routes[key]
         return (
-          <button key={key} aria-pressed={activeTab === key} onClick={() => onTabChange(key)}>
-            <Icon aria-hidden="true" />
-            <span>
-              <span>{line ? line + " " : destination.slice(0, splitAt)}</span>
-              {destination.slice(splitAt)}
-            </span>
+          <button key={key} data-line={line} aria-pressed={activeTab === key} onClick={() => onTabChange(key)}>
+            <TrainFront aria-hidden="true" />
+            <span><span>{line} </span>{destination}</span>
           </button>
         )
       })}

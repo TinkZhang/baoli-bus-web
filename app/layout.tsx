@@ -3,7 +3,7 @@ import './globals.css'
 
 export const metadata: Metadata = {
   title: '保利艾庐班车',
-  description: '查询保利艾庐班车发车、返程时间及车辆信息',
+  description: '查询保利艾庐班车发车、返程时间',
 }
 
 export default function RootLayout({
