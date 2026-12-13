@@ -92,3 +92,224 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+body {
+  background: #f5f8fc;
+  color: #142844;
+  font-family: Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.shuttle {
+  --blue: #185fd8;
+  --edge: #dce4ef;
+  width: min(1040px, 93%);
+  margin: auto;
+  padding: 36px 0 60px;
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+.shuttle.large { font-size: 1.5rem; }
+.shuttle svg { width: 1.15em; height: 1.15em; flex: none; }
+.shuttle button { min-height: 48px; }
+.shuttle button:focus-visible { outline: 4px solid #ac5700; outline-offset: 3px; }
+
+.masthead, .masthead > *, .masthead h1 span, .routes button, .departure h2,
+.next-time, .journey, .schedule-heading, .schedule-heading > *, .columns span, .trip > span {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+}
+.masthead { gap: 1.3em; margin-bottom: 28px; }
+.masthead h1 { font-size: 1.65em; font-weight: 750; margin-right: auto; }
+.masthead h1 span {
+  background: var(--blue);
+  color: white;
+  border-radius: 30%;
+  padding: .26em;
+}
+.masthead h1 svg { width: 1em; height: 1em; }
+.clock { color: #425570; }
+.clock strong { font-size: 1.22em; color: #142844; }
+.text-size, .routes button, .timetable {
+  background: white;
+  border: 1px solid var(--edge);
+  box-shadow: 0 3px 9px #1d458008;
+}
+.text-size {
+  padding: .35em .8em;
+  font-weight: 600;
+  border-radius: 12px;
+  color: var(--blue);
+  border-color: #bdd2f4;
+}
+.routes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.routes button {
+  justify-content: center;
+  font-weight: 650;
+  font-size: 1.15em;
+  border-radius: 15px;
+  padding: .78em .2em;
+}
+.routes svg { color: #0b8577; }
+.routes button:nth-child(2) svg { color: #a23954; }
+.routes button:last-child svg { color: #c27106; }
+.shuttle [aria-pressed=true] {
+  background: var(--blue);
+  color: white;
+  border-color: var(--blue);
+  box-shadow: 0 4px 10px #185fd829;
+}
+.routes button[aria-pressed=true] svg { color: white; }
+@media (hover:hover) {
+  .shuttle [aria-pressed=false]:hover { border-color: var(--blue); background: #edf5ff; }
+}
+.departure {
+  margin: 22px 0 26px;
+  padding: 26px 4%;
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(110deg, #e4f1ff, #d5ebff 55%, #c7e6ff);
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px #195ab80e;
+}
+.departure::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url(/shuttle.svg) right bottom / auto 100% no-repeat;
+}
+.departure h2 { color: #114eaf; font-size: 1.12em; font-weight: 700; }
+.departure h2 span {
+  width: .56em;
+  height: .56em;
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 0 0 5px #1864e01a;
+  margin: 0 5px;
+}
+.next-time { gap: 1em; margin: 6px 0 12px; }
+.next-time strong { font-size: 3.7em; line-height: 1.1; letter-spacing: -.03em; color: #0b3677; }
+.next-time span {
+  background: #ffffffdf;
+  border-radius: 30px;
+  padding: .25em .76em;
+  font-weight: 650;
+  color: #124fb2;
+}
+.journey { font-weight: 600; font-size: 1.08em; }
+.journey svg { color: var(--blue); }
+.journey svg:nth-child(2) { margin: 0 .32em; }
+.schedule-heading { justify-content: space-between; margin-bottom: 14px; }
+.schedule-heading h2 { font-size: 1.32em; font-weight: 700; }
+.schedule-heading svg { color: var(--blue); }
+.schedule-heading button { color: #374961; gap: .65em; }
+.schedule-heading button span {
+  width: 2.4em;
+  height: 1.38em;
+  border-radius: 2em;
+  padding: .17em;
+  background: #7989a0;
+}
+.schedule-heading button span::before {
+  content: "";
+  display: block;
+  border-radius: 50%;
+  background: white;
+  height: 100%;
+  aspect-ratio: 1;
+}
+.schedule-heading [aria-checked=true] span { background: var(--blue); }
+.schedule-heading [aria-checked=true] span::before { margin-left: auto; }
+
+.timetable { border-radius: 18px; overflow: clip; }
+.columns, .trip {
+  display: grid;
+  grid-template-columns: 21% 23% 16% 24% 16%;
+}
+.columns span, .trip > span { justify-content: center; }
+.columns { position: sticky; top: 0; z-index: 1; padding: .8em 0; color: #405574; font-weight: 600; background: #ebf1fa; }
+.trip { padding: .92em 0; border-top: 1px solid var(--edge); }
+.trip time { font-size: 1.55em; line-height: 1.3; font-weight: 700; }
+.trip small { font-size: .85em; }
+.trip .driver svg { display: none; }
+.plate i { width: .85em; height: .85em; border-radius: 50%; border: 1px solid #132d4f38; }
+.status b {
+  padding: .24em .74em;
+  border-radius: 2em;
+  background: #e1f6ee;
+  color: #076749;
+  font-weight: 600;
+  font-size: .9em;
+}
+.past { color: #596a80; }
+.past b { background: #edf1f6; color: #536279; }
+.next { background: #e9f3ff; box-shadow: inset 5px 0 var(--blue); }
+.next time { color: #105bcf; }
+.next b { background: var(--blue); color: white; }
+.timetable p { padding: 2em 1em; text-align: center; }
+
+@media (max-width: 1100px) {
+  .departure::after { background-size: 55% auto; }
+  .large .departure::after { background-size: 47% auto; }
+}
+@media (max-width: 900px) {
+  .shuttle { font-size: 1.125rem; }
+  .shuttle.large { font-size: 1.3rem; }
+  .masthead { gap: .8em; }
+  .routes { gap: 8px; }
+  .routes button { font-size: 1.04em; }
+  .next-time { gap: .45em; }
+  .next-time strong { font-size: 3em; }
+}
+@media (max-width: 760px) {
+  .shuttle { padding-top: 18px; }
+  .masthead { flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .masthead h1 { font-size: 1.26em; gap: .32em; }
+  .text-size { gap: .28em; padding: .25em .55em; }
+  .clock { order: 3; width: 100%; font-size: .95em; }
+  .routes button { flex-direction: column; gap: .22em; padding: 10px 2px; line-height: 1.35; font-size: 1em; }
+  .routes span span { display: block; }
+  .departure { margin: 14px 0 12px; padding: 16px 4%; border-radius: 16px; }
+  .departure::after, .large .departure::after {
+    background-size: auto 68%;
+    background-position: right -42px bottom;
+  }
+  .next-time { flex-direction: column; align-items: flex-start; gap: 3px; margin: 3px 0 12px; }
+  .next-time span { padding: .15em .45em; }
+  .journey { width: fit-content; font-size: 1em; gap: .25em; background: #e2f1ffed; border-radius: 8px; }
+  .schedule-heading { margin-bottom: 6px; }
+  .schedule-heading h2 { font-size: 1.12em; gap: .25em; }
+  .schedule-heading button { gap: .36em; }
+  .columns, .trip { grid-template-columns: 33% 39% 28%; }
+  .columns span:nth-child(3), .columns span:nth-child(4) { display: none; }
+  .columns { font-size: .95em; padding: .7em 0; }
+  .columns span { gap: .2em; }
+  .trip { padding: .7em 0; row-gap: .45em; }
+  .trip .status { grid-row: 1; grid-column: 3; }
+  .trip > span { gap: .25em; }
+  .trip .driver svg { display: inline; width: 1em; }
+  .trip .plate { grid-column: 2 / 4; justify-content: flex-end; margin-right: 8%; gap: .5em; }
+  .trip time { font-size: 1.55em; }
+  .trip .driver, .trip .plate { font-size: 1.1em; }
+  .status b { padding: .2em .55em; }
+}
+@media (max-width: 480px) {
+  .departure::after, .large .departure::after {
+    background-size: 75% auto;
+    background-position: right -11.6vw center;
+  }
+  .large .departure::after { background-size: 69% auto; background-position: right -10vw center; }
+  .large .columns svg, .large .schedule-heading svg { display: none; }
+}
+@media (max-width: 380px) {
+  .shuttle.large { font-size: 1.22rem; }
+  .routes { gap: 5px; }
+  .masthead h1 { font-size: 1.16em; }
+  .large .driver svg, .text-size svg, .columns svg, .schedule-heading svg { display: none; }
+  .schedule-heading h2 { font-size: 1.03em; }
+  .trip > span:nth-child(2) { flex-direction: column; gap: 0; }
+  .departure::after, .large .departure::after { background-size: 63% auto; }
+  .journey svg:nth-child(2) { margin: 0; }
+}

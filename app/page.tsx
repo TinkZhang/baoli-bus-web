@@ -1,12 +1,13 @@
 "use client"
 
-import { useState } from "react"
+import { Clock3, BusFront, Type } from "lucide-react"
+import { useState, useEffect } from "react"
 import BusSchedule from "../components/BusSchedule"
 import BusLineTabs from "../components/BusLineTabs"
 
 const busData = {
   "16号线周浦东": {
-    color: "#A6D2C3",
+    line: "16号线", destination: "周浦东",
     times: [
       {
         departureTime: "06:30",
@@ -91,7 +92,7 @@ const busData = {
     ],
   },
   "11号线康新公路": {
-    color: "#6F2931",
+    line: "11号线", destination: "康新公路",
     times: [
       {
         departureTime: "07:00",
@@ -160,7 +161,7 @@ const busData = {
     ],
   },
   "康弘幼儿园": {
-    color: "#FFA500",
+    line: "", destination: "康弘幼儿园", splitAt: 2,
     times: [
       {
         departureTime: "07:45",
@@ -222,19 +223,55 @@ const busData = {
   },
 }
 
-export default function Home() {
-  const [activeTab, setActiveTab] = useState("16号线周浦东")
+const clock = new Intl.DateTimeFormat("zh-CN", {
+  timeZone: "Asia/Shanghai", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+})
 
-  const { color, times } = busData[activeTab as keyof typeof busData]
+export default function Home() {
+  const [activeTab, setActiveTab] = useState<keyof typeof busData>("16号线周浦东")
+  const [large, setLarge] = useState(false)
+  const [now, setNow] = useState("")
+
+  useEffect(() => {
+    try {
+      setLarge(localStorage.getItem("largeText") === "true")
+    } catch {
+      // Storage may be unavailable in private browsing.
+    }
+    let timer: ReturnType<typeof setTimeout>
+    function update() {
+      clearTimeout(timer)
+      setNow(clock.format(new Date()))
+      timer = setTimeout(update, 60000 - Date.now() % 60000)
+    }
+    update()
+    document.addEventListener("visibilitychange", update)
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener("visibilitychange", update)
+    }
+  }, [])
+
+  function toggleText() {
+    setLarge(!large)
+    try {
+      localStorage.setItem("largeText", String(!large))
+    } catch {
+      // Storage may be unavailable in private browsing.
+    }
+  }
 
   return (
-    <main className="min-h-screen bg-gray-100 py-8 px-4 sm:px-6 lg:px-8 flex flex-col items-center">
-      <div className="max-w-4xl mx-auto w-full">
-        <h1 className="text-4xl font-bold text-center text-gray-900 mb-8">保利艾庐班车</h1>
-        <BusLineTabs activeTab={activeTab} onTabChange={setActiveTab} busLines={Object.keys(busData)} />
-        <BusSchedule color={color} times={times} />
-      </div>
+    <main className={large ? "shuttle large" : "shuttle"}>
+      <header className="masthead">
+        <h1><span><BusFront aria-hidden="true" /></span>保利艾庐班车</h1>
+        <div className="clock"><Clock3 aria-hidden="true" />当前时间 <strong>{now || "--:--"}</strong></div>
+        <button className="text-size" aria-pressed={large} onClick={toggleText}>
+          <Type aria-hidden="true" />大字版
+        </button>
+      </header>
+      <BusLineTabs<keyof typeof busData> routes={busData} activeTab={activeTab} onTabChange={setActiveTab} />
+      <BusSchedule {...busData[activeTab]} now={now} />
     </main>
   )
 }
-

@@ -1,71 +1,71 @@
-"use client"
+import { useState } from "react"
+import { ArrowRight, CalendarDays, House, TrainFront, School, UserRound, BusFront } from "lucide-react"
+import TimeEntry, { type TimeInfo } from "./TimeEntry"
 
-import type React from "react"
-import { useState, useEffect } from "react"
-import TimeEntry from "./TimeEntry"
-
-interface TimeInfo {
-  departureTime: string
-  returnTime: string
-  isReturnTimeAccurate: boolean
-  driverName: string
-  vehiclePlate: string
-  busColor: string
-}
-
-interface BusScheduleProps {
-  color: string
+interface Props {
   times: TimeInfo[]
+  destination: string
+  line: string
+  now: string
 }
 
-const BusSchedule: React.FC<BusScheduleProps> = ({ color, times }) => {
-  const [currentTime, setCurrentTime] = useState(new Date())
+function minutes(time: string) {
+  const [hours, mins] = time.split(":").map(Number)
+  return hours * 60 + mins
+}
 
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentTime(new Date())
-    }, 60000) // Update every minute
+function countdown(remaining: number) {
+  if (remaining === 0) return "现在发车"
+  const hours = Math.floor(remaining / 60)
+  const mins = remaining % 60
+  return ["还有", hours && `${hours} 小时`, mins && `${mins} 分钟`].filter(Boolean).join(" ")
+}
 
-    return () => clearInterval(timer)
-  }, [])
-
-  const getUTC8Time = (date: Date) => {
-    const utc8Offset = 8 * 60 * 60 * 1000 // 8 hours in milliseconds
-    return new Date(date.getTime() + utc8Offset + date.getTimezoneOffset() * 60 * 1000)
-  }
-
-  const getNextAvailableIndex = () => {
-    const utc8Now = getUTC8Time(currentTime)
-    for (let i = 0; i < times.length; i++) {
-      const [departureHours, departureMinutes] = times[i].departureTime.split(":").map(Number)
-      const departureDate = new Date(utc8Now)
-      departureDate.setHours(departureHours, departureMinutes, 0, 0)
-
-      if (utc8Now <= departureDate) {
-        return i
-      }
-    }
-    return -1 // No available buses
-  }
-
-  const nextAvailableIndex = getNextAvailableIndex()
+export default function BusSchedule({ times, destination, line, now }: Props) {
+  const [upcoming, setUpcoming] = useState(false)
+  const next = now ? times.find(t => t.departureTime >= now) : undefined
+  const remaining = next ? minutes(next.departureTime) - minutes(now) : 0
+  const visible = upcoming ? times.filter(t => t.departureTime >= now) : times
+  const Stop = line ? TrainFront : School
 
   return (
-    <div className="bg-white shadow overflow-hidden sm:rounded-lg w-full">
-      <ul className="divide-y divide-gray-200">
-        {times.map((timeInfo, index) => (
-          <TimeEntry
-            key={index}
-            {...timeInfo}
-            color={color}
-            currentTime={getUTC8Time(currentTime)}
-            isNextAvailable={index === nextAvailableIndex}
-          />
-        ))}
-      </ul>
-    </div>
+    <>
+      <section className="departure" aria-label="下一班车">
+        <h2><span />{now && !next ? "今日发车已结束" : "下一班车"}</h2>
+        <div className="next-time">
+          <strong>{next?.departureTime ?? (now ? times[0].departureTime : "--:--")}</strong>
+          {now && <span>{next ? countdown(remaining) : "明日首班"}</span>}
+        </div>
+        <div className="journey">
+          <House aria-hidden="true" />保利艾庐
+          <ArrowRight aria-label="开往" />
+          <Stop aria-hidden="true" />{destination}
+        </div>
+      </section>
+      <section aria-labelledby="daily">
+        <div className="schedule-heading">
+          <h2 id="daily"><CalendarDays aria-hidden="true" />今日时刻表</h2>
+          <button role="switch" aria-checked={upcoming} onClick={() => setUpcoming(!upcoming)}>
+            只看未发车<span />
+          </button>
+        </div>
+        <div className="timetable">
+          <div className="columns" aria-hidden="true">
+            <span><House />小区发车</span>
+            <span><Stop />{line ? "地铁站" : "幼儿园"}返程</span>
+            <span><UserRound />司机</span>
+            <span><BusFront />车牌号</span>
+            <span>状态</span>
+          </div>
+          <ul>
+            {visible.map(t => (
+              <TimeEntry key={t.departureTime + t.vehiclePlate} {...t}
+                isNext={t.departureTime === next?.departureTime} past={t.departureTime < now} />
+            ))}
+          </ul>
+          {!visible.length && <p role="status">今日班车已全部发出</p>}
+        </div>
+      </section>
+    </>
   )
 }
-
-export default BusSchedule
-
